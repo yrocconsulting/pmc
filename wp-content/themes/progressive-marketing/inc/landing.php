@@ -33,7 +33,7 @@ function pmc_reps() {
 		'tom' => array(
 			'name'     => 'Tom Middaugh',
 			'phone'    => '(817) 846-9915',
-			'email'    => 'autoresouregroup@verizon.net',
+			'email'    => 'autoresourcegroup@verizon.net',
 			'photo'    => 'tom-middaugh.jpg',
 			'location' => 'Dallas, TX',
 		),
