@@ -80,10 +80,10 @@ add_filter( 'wp_resource_hints', 'pmc_resource_hints', 10, 2 );
 function pmc_fallback_menu() {
 	$items = array(
 		''              => 'Home',
+		'about-us/'     => 'About',
 		'services/'     => 'Services',
 		'industries/'   => 'Industries',
 		'case-studies/' => 'Results',
-		'about-us/'     => 'About',
 		'contact-us/'   => 'Contact',
 	);
 	echo '<ul class="menu">';

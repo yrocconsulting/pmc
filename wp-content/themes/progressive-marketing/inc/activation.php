@@ -94,6 +94,8 @@ function pmc_activate() {
 			$add = function ( $title, $page_id, $parent = 0 ) use ( $menu_id ) {
 				return wp_update_nav_menu_item( $menu_id, 0, array( 'menu-item-title' => $title, 'menu-item-object' => 'page', 'menu-item-object-id' => $page_id, 'menu-item-type' => 'post_type', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish' ) );
 			};
+			$add( 'Home', $pages['home'] );
+			$add( 'About', $pages['about-us'] );
 			$parent = $add( 'Services', $pages['services'] );
 			foreach ( pmc_services() as $slug => $svc ) {
 				$add( $svc['name'], $pages[ $slug ], $parent );
@@ -104,7 +106,6 @@ function pmc_activate() {
 			}
 			$add( 'All industries', $pages['industries'], $parent );
 			$add( 'Results', $pages['case-studies'] );
-			$add( 'About', $pages['about-us'] );
 			$add( 'Contact', $pages['contact-us'] );
 			$locations['primary'] = $menu_id;
 		}
@@ -121,6 +122,7 @@ function pmc_activate() {
 	set_theme_mod( 'nav_menu_locations', $locations );
 	pmc_sync_industries_menu( $pages );
 	pmc_sync_home_menu( $pages );
+	pmc_sync_menu_order( $pages );
 
 	if ( 'Just another WordPress site' === get_option( 'blogdescription' ) || '' === get_option( 'blogdescription' ) ) {
 		update_option( 'blogdescription', 'Become the obvious choice in your market' );
@@ -212,4 +214,67 @@ function pmc_sync_home_menu( $pages ) {
 			'menu-item-status'    => 'publish',
 		)
 	);
+}
+
+/**
+ * Put the primary menu's top-level items in the agreed order:
+ * Home, About, Services, Industries, Results, Contact. Dropdown items stay
+ * under their parents. Applied once per order change, so later manual edits
+ * in Appearance → Menus are respected.
+ *
+ * @param array $pages Page IDs by key.
+ */
+function pmc_sync_menu_order( $pages ) {
+	$order = array( 'home', 'about-us', 'services', 'industries', 'case-studies', 'contact-us' );
+	$sig   = md5( implode( ',', $order ) );
+	if ( get_option( 'pmc_menu_order_sig' ) === $sig ) {
+		return;
+	}
+	$locations = get_theme_mod( 'nav_menu_locations', array() );
+	if ( empty( $locations['primary'] ) ) {
+		return;
+	}
+	$items = wp_get_nav_menu_items( (int) $locations['primary'], array( 'post_status' => 'any' ) );
+	if ( ! $items ) {
+		return;
+	}
+	$rank = array();
+	foreach ( $order as $i => $key ) {
+		if ( ! empty( $pages[ $key ] ) ) {
+			$rank[ (int) $pages[ $key ] ] = $i;
+		}
+	}
+	$top      = array();
+	$children = array();
+	foreach ( $items as $item ) {
+		if ( $item->menu_item_parent ) {
+			$children[ (int) $item->menu_item_parent ][] = $item;
+		} else {
+			$top[] = $item;
+		}
+	}
+	usort(
+		$top,
+		function ( $a, $b ) use ( $rank ) {
+			$ra = isset( $rank[ (int) $a->object_id ] ) ? $rank[ (int) $a->object_id ] : 100 + (int) $a->menu_order;
+			$rb = isset( $rank[ (int) $b->object_id ] ) ? $rank[ (int) $b->object_id ] : 100 + (int) $b->menu_order;
+			return $ra - $rb;
+		}
+	);
+	$pos = 1;
+	foreach ( $top as $item ) {
+		wp_update_post( array( 'ID' => $item->ID, 'menu_order' => $pos++ ) );
+		if ( ! empty( $children[ (int) $item->ID ] ) ) {
+			usort(
+				$children[ (int) $item->ID ],
+				function ( $a, $b ) {
+					return (int) $a->menu_order - (int) $b->menu_order;
+				}
+			);
+			foreach ( $children[ (int) $item->ID ] as $child ) {
+				wp_update_post( array( 'ID' => $child->ID, 'menu_order' => $pos++ ) );
+			}
+		}
+	}
+	update_option( 'pmc_menu_order_sig', $sig );
 }
