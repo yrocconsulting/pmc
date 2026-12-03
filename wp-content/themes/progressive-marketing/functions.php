@@ -79,6 +79,7 @@ add_filter( 'wp_resource_hints', 'pmc_resource_hints', 10, 2 );
  */
 function pmc_fallback_menu() {
 	$items = array(
+		''              => 'Home',
 		'services/'     => 'Services',
 		'industries/'   => 'Industries',
 		'case-studies/' => 'Results',

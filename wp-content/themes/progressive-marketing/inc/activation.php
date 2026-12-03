@@ -120,6 +120,7 @@ function pmc_activate() {
 	}
 	set_theme_mod( 'nav_menu_locations', $locations );
 	pmc_sync_industries_menu( $pages );
+	pmc_sync_home_menu( $pages );
 
 	if ( 'Just another WordPress site' === get_option( 'blogdescription' ) || '' === get_option( 'blogdescription' ) ) {
 		update_option( 'blogdescription', 'Become the obvious choice in your market' );
@@ -177,4 +178,38 @@ function pmc_sync_industries_menu( $pages ) {
 	}
 	wp_update_nav_menu_item( $menu_id, 0, array( 'menu-item-title' => 'All industries', 'menu-item-object' => 'page', 'menu-item-object-id' => $pages['industries'], 'menu-item-type' => 'post_type', 'menu-item-parent-id' => $parent, 'menu-item-status' => 'publish' ) );
 	update_option( 'pmc_industry_menu_sig', $sig );
+}
+
+/**
+ * Make sure the primary menu starts with a Home link (added once, never duplicated).
+ *
+ * @param array $pages Page IDs by key.
+ */
+function pmc_sync_home_menu( $pages ) {
+	$locations = get_theme_mod( 'nav_menu_locations', array() );
+	if ( empty( $locations['primary'] ) ) {
+		return;
+	}
+	$menu_id = (int) $locations['primary'];
+	$items   = wp_get_nav_menu_items( $menu_id, array( 'post_status' => 'any' ) );
+	foreach ( (array) $items as $item ) {
+		if ( ! $item->menu_item_parent && ( (int) $item->object_id === (int) $pages['home'] || 'Home' === $item->title ) ) {
+			return;
+		}
+	}
+	foreach ( (array) $items as $item ) {
+		wp_update_post( array( 'ID' => $item->ID, 'menu_order' => (int) $item->menu_order + 1 ) );
+	}
+	wp_update_nav_menu_item(
+		$menu_id,
+		0,
+		array(
+			'menu-item-title'     => 'Home',
+			'menu-item-object'    => 'page',
+			'menu-item-object-id' => $pages['home'],
+			'menu-item-type'      => 'post_type',
+			'menu-item-position'  => 1,
+			'menu-item-status'    => 'publish',
+		)
+	);
 }
