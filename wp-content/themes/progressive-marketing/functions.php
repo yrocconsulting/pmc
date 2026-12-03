@@ -7,12 +7,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PMC_VERSION', '3.1.0' );
+define( 'PMC_VERSION', '3.2.0' );
 define( 'PMC_DIR', get_template_directory() );
 define( 'PMC_URI', get_template_directory_uri() );
 
 require PMC_DIR . '/inc/content.php';
 require PMC_DIR . '/inc/industries.php';
+require PMC_DIR . '/inc/landing.php';
 require PMC_DIR . '/inc/helpers.php';
 require PMC_DIR . '/inc/customizer.php';
 require PMC_DIR . '/inc/contact-form.php';

@@ -10,7 +10,14 @@ get_header();
 
 list( $pmc_type, $pmc_key ) = pmc_page_context();
 
-if ( 'service' === $pmc_type ) {
+$pmc_landing = pmc_landing_context();
+
+if ( $pmc_landing && $pmc_landing[1] ) {
+	get_template_part( 'template-parts/checkout', null, array( 'slug' => $pmc_landing[0] ) );
+} elseif ( $pmc_landing ) {
+	$pmc_lp = pmc_landing_pages()[ $pmc_landing[0] ];
+	get_template_part( 'template-parts/growth360', null, array( 'slug' => $pmc_lp['edition'], 'ed' => pmc_growth360_editions()[ $pmc_lp['edition'] ], 'landing' => $pmc_landing[0] ) );
+} elseif ( 'service' === $pmc_type ) {
 	get_template_part( 'template-parts/service', null, array( 'slug' => $pmc_key, 'svc' => pmc_services()[ $pmc_key ] ) );
 } elseif ( 'subindustry' === $pmc_type ) {
 	list( $pmc_cat, $pmc_sub ) = explode( '/', $pmc_key );

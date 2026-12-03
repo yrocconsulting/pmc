@@ -9,8 +9,12 @@
 defined( 'ABSPATH' ) || exit;
 $slug     = $args['slug'];
 $ed       = $args['ed'];
-$override = 'veterinary' === $slug ? pmc_opt( 'vet_eval_url' ) : ( 'automotive' === $slug ? pmc_opt( 'auto_eval_url' ) : '' );
-$eval_url = $override ? $override : $ed['eval_url'];
+$landing  = isset( $args['landing'] ) ? $args['landing'] : '';
+$lp       = $landing ? pmc_landing_pages()[ $landing ] : null;
+$rep      = ( $lp && $lp['rep'] ) ? pmc_reps()[ $lp['rep'] ] : null;
+$override = $landing ? '' : ( 'veterinary' === $slug ? pmc_opt( 'vet_eval_url' ) : ( 'automotive' === $slug ? pmc_opt( 'auto_eval_url' ) : '' ) );
+$eval_url = $override ? $override : pmc_start_url( $landing ? $landing : $ed['landing'] );
+$video    = ( $lp && isset( $lp['video'] ) && false === $lp['video'] ) ? '' : $ed['video'];
 $cases    = pmc_case_studies_for( $ed['industry'] );
 $biz      = $ed['business'];
 ?>
@@ -40,13 +44,13 @@ $biz      = $ed['business'];
 	</div>
 </section>
 
-<?php if ( $ed['video'] ) : ?>
+<?php if ( $video ) : ?>
 <section class="section section-tight">
 	<div class="container narrow">
 		<figure class="video-wrap" data-reveal>
 			<video controls preload="none" playsinline poster="<?php echo esc_url( pmc_img( 'video-poster.jpg' ) ); ?>">
-				<source src="<?php echo esc_url( $ed['video'] ); ?>" type="video/mp4">
-				<a href="<?php echo esc_url( $ed['video'] ); ?>">Watch the Growth360™ overview</a>
+				<source src="<?php echo esc_url( $video ); ?>" type="video/mp4">
+				<a href="<?php echo esc_url( $video ); ?>">Watch the Growth360™ overview</a>
 			</video>
 			<figcaption>Watch the Growth360™ overview.</figcaption>
 		</figure>
@@ -157,5 +161,25 @@ get_template_part(
 		'text'  => 'Start your complimentary Growth360™ Executive Evaluation. Your personalized Executive Brief™ arrives in your inbox.',
 		'url'   => $eval_url,
 		'label' => 'Start my Executive Evaluation',
+		'phone' => $rep ? $rep['phone'] : pmc_opt( 'phone' ),
+		'talk'  => ! $landing,
 	)
 );
+
+?>
+<?php if ( $rep ) : ?>
+<section class="section section-tight">
+	<div class="container narrow">
+		<div class="rep-band" data-reveal>
+			<img src="<?php echo esc_url( pmc_img( $rep['photo'] ) ); ?>" width="160" height="200" alt="<?php echo esc_attr( $rep['name'] ); ?>" loading="lazy">
+			<div>
+				<p class="eyebrow">Have additional questions? · Your representative</p>
+				<p class="rep-band-name"><?php echo esc_html( $rep['name'] ); ?></p>
+				<p class="rep-lines"><?php echo pmc_icon( 'phone' ); // phpcs:ignore ?> <a href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $rep['phone'] ) ); ?>"><?php echo esc_html( $rep['phone'] ); ?></a></p>
+				<p class="rep-lines"><?php echo pmc_icon( 'mail' ); // phpcs:ignore ?> <a href="mailto:<?php echo esc_attr( antispambot( $rep['email'] ) ); ?>"><?php echo esc_html( antispambot( $rep['email'] ) ); ?></a></p>
+				<p class="rep-lines"><?php echo pmc_icon( 'pin' ); // phpcs:ignore ?> <?php echo esc_html( $rep['location'] ); ?></p>
+			</div>
+		</div>
+	</div>
+</section>
+<?php endif; ?>

@@ -9,6 +9,17 @@ defined( 'ABSPATH' ) || exit;
 ?>
 </main>
 
+<?php if ( pmc_landing_context() ) : ?>
+<footer class="site-footer site-footer-landing">
+	<div class="container footer-bottom">
+		<p>Growth360™ · &copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Progressive Marketing Concepts. All rights reserved.</p>
+		<ul class="footer-legal">
+			<li><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></li>
+			<li><a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>">Terms of Service</a></li>
+		</ul>
+	</div>
+</footer>
+<?php else : ?>
 <footer class="site-footer">
 	<div class="container footer-top">
 		<p class="footer-statement">Become <em>the obvious choice.</em></p>
@@ -75,6 +86,7 @@ defined( 'ABSPATH' ) || exit;
 		?>
 	</div>
 </footer>
+<?php endif; ?>
 
 <?php wp_footer(); ?>
 </body>

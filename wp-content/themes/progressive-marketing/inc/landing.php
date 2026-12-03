@@ -1,0 +1,220 @@
+<?php
+/**
+ * Rep and campaign landing pages (moved from the HighLevel subdomains).
+ *
+ *   /{slug}/         Growth360 landing page (focused layout, no main menu)
+ *   /{slug}/start/   Checkout: the HighLevel order form embedded on-site
+ *
+ * HighLevel still processes payments and creates the contact: the checkout
+ * page embeds the HighLevel order form. Its address is a Customizer setting
+ * (Appearance → Customize → Landing pages & checkout), so it can move to a
+ * domain that stays connected to HighLevel when DNS changes.
+ *
+ * When a subdomain (e.g. vet.progressivemarketing.pro) points at this site,
+ * visitors are forwarded to the matching page here.
+ *
+ * @package ProgressiveMarketing
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Sales reps shown on landing pages.
+ */
+function pmc_reps() {
+	return array(
+		'dan' => array(
+			'name'     => 'Dan Mikals',
+			'phone'    => '(817) 703-3689',
+			'email'    => 'dan@progressivemarketing.pro',
+			'photo'    => 'dan-mikals.jpg',
+			'location' => 'Dallas, TX',
+		),
+		'tom' => array(
+			'name'     => 'Tom Middaugh',
+			'phone'    => '(817) 846-9915',
+			'email'    => 'autoresouregroup@verizon.net',
+			'photo'    => 'tom-middaugh.jpg',
+			'location' => 'Dallas, TX',
+		),
+	);
+}
+
+/**
+ * Landing pages. 'checkout' is the HighLevel page embedded on /{slug}/start/.
+ */
+function pmc_landing_pages() {
+	return array(
+		'danm'    => array(
+			'title'    => 'Growth360 Automotive · Dan Mikals',
+			'edition'  => 'automotive',
+			'rep'      => 'dan',
+			'checkout' => 'https://danm.progressivemarketing.pro/trial-form',
+		),
+		'tomm'    => array(
+			'title'    => 'Growth360 Automotive · Tom Middaugh',
+			'edition'  => 'automotive',
+			'rep'      => 'tom',
+			'checkout' => 'https://tomm.progressivemarketing.pro/trial-form',
+		),
+		'auto'    => array(
+			'title'    => 'Growth360 Automotive',
+			'edition'  => 'automotive',
+			'rep'      => '',
+			'video'    => false,
+			'checkout' => 'https://auto.progressivemarketing.pro/order-form',
+		),
+		'vet'     => array(
+			'title'    => 'Growth360 for Veterinary Clinics',
+			'edition'  => 'veterinary',
+			'rep'      => 'dan',
+			'checkout' => 'https://vet.progressivemarketing.pro/trial-form',
+		),
+		'medical' => array(
+			'title'    => 'Growth360 for Medical Clinics',
+			'edition'  => 'medical',
+			'rep'      => 'dan',
+			'checkout' => 'https://medical.progressivemarketing.pro/trial-form',
+		),
+	);
+}
+
+/**
+ * HighLevel checkout URL for a landing page (Customizer value or default).
+ *
+ * @param string $slug Landing slug.
+ */
+function pmc_checkout_url( $slug ) {
+	$pages = pmc_landing_pages();
+	$set   = get_theme_mod( 'pmc_checkout_' . $slug, '' );
+	return $set ? $set : ( isset( $pages[ $slug ] ) ? $pages[ $slug ]['checkout'] : '' );
+}
+
+/**
+ * On-site start page for a landing page.
+ *
+ * @param string $slug Landing slug.
+ */
+function pmc_start_url( $slug ) {
+	return home_url( '/' . $slug . '/start/' );
+}
+
+/**
+ * Current landing context: array( slug, is_checkout ) or null.
+ */
+function pmc_landing_context() {
+	static $ctx = false;
+	if ( false !== $ctx ) {
+		return $ctx;
+	}
+	$ctx = null;
+	if ( ! is_page() ) {
+		return $ctx;
+	}
+	$id     = get_queried_object_id();
+	$slug   = get_post_field( 'post_name', $id );
+	$parent = wp_get_post_parent_id( $id );
+	$pages  = pmc_landing_pages();
+	if ( ! $parent && isset( $pages[ $slug ] ) ) {
+		$ctx = array( $slug, false );
+	} elseif ( $parent && 'start' === $slug && ! wp_get_post_parent_id( $parent ) ) {
+		$pslug = get_post_field( 'post_name', $parent );
+		if ( isset( $pages[ $pslug ] ) ) {
+			$ctx = array( $pslug, true );
+		}
+	}
+	return $ctx;
+}
+
+/**
+ * Landing pages are campaign pages: keep them out of search results and the sitemap.
+ *
+ * @param array $robots Robots directives.
+ */
+function pmc_landing_robots( $robots ) {
+	if ( pmc_landing_context() ) {
+		$robots['noindex'] = true;
+	}
+	return $robots;
+}
+add_filter( 'wp_robots', 'pmc_landing_robots', 20 );
+
+/**
+ * Exclude landing and checkout pages from the XML sitemap.
+ *
+ * @param array  $args      Query args.
+ * @param string $post_type Post type.
+ */
+function pmc_landing_sitemap( $args, $post_type ) {
+	if ( 'page' !== $post_type ) {
+		return $args;
+	}
+	$ids = array();
+	foreach ( array_keys( pmc_landing_pages() ) as $slug ) {
+		$p = get_page_by_path( $slug );
+		if ( $p ) {
+			$ids[] = $p->ID;
+			$s     = get_page_by_path( $slug . '/start' );
+			if ( $s ) {
+				$ids[] = $s->ID;
+			}
+		}
+	}
+	$args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array(), $ids );
+	return $args;
+}
+add_filter( 'wp_sitemaps_posts_query_args', 'pmc_landing_sitemap', 10, 2 );
+
+/**
+ * Forward old HighLevel subdomains (once they point at this site) to their pages:
+ *   vet.progressivemarketing.pro/            → /vet/
+ *   vet.progressivemarketing.pro/trial-form  → /vet/start/
+ */
+function pmc_landing_host_redirect() {
+	if ( empty( $_SERVER['HTTP_HOST'] ) ) {
+		return;
+	}
+	$host = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ) );
+	$home = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+	if ( $host === $home ) {
+		return;
+	}
+	$sub = strtok( $host, '.' );
+	if ( ! isset( pmc_landing_pages()[ $sub ] ) ) {
+		return;
+	}
+	$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '/', PHP_URL_PATH ), '/' ); // phpcs:ignore
+	$dest = in_array( $path, array( 'trial-form', 'order-form', 'start' ), true ) ? pmc_start_url( $sub ) : home_url( '/' . $sub . '/' );
+	wp_redirect( $dest, 301 ); // phpcs:ignore -- cross-host by design.
+	exit;
+}
+add_action( 'init', 'pmc_landing_host_redirect', 1 );
+
+/**
+ * Customizer: checkout URL per landing page.
+ *
+ * @param WP_Customize_Manager $wp_customize Manager.
+ */
+function pmc_landing_customizer( $wp_customize ) {
+	$wp_customize->add_section(
+		'pmc_landing',
+		array(
+			'title'       => __( 'Landing pages & checkout', 'pmc' ),
+			'priority'    => 31,
+			'description' => 'The HighLevel order form shown on each landing page’s /start/ page. Use a HighLevel funnel URL on a domain that stays connected to HighLevel (for example go.progressivemarketing.pro/vet-trial).',
+		)
+	);
+	foreach ( pmc_landing_pages() as $slug => $lp ) {
+		$wp_customize->add_setting( 'pmc_checkout_' . $slug, array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
+		$wp_customize->add_control(
+			'pmc_checkout_' . $slug,
+			array(
+				'label'       => '/' . $slug . '/ checkout URL',
+				'description' => 'Blank = ' . $lp['checkout'],
+				'section'     => 'pmc_landing',
+				'type'        => 'url',
+			)
+		);
+	}
+}
+add_action( 'customize_register', 'pmc_landing_customizer' );

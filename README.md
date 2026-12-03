@@ -36,6 +36,29 @@ Activating the theme creates every page, the menus, a static front page, and `/%
 
 All categories and industries live in `inc/industries.php`. To add an industry, add one line to its category's `industries` list (name, business noun, four real searches, a one-line future). The next deploy creates the page automatically. `featured` categories show on the home page and in the menu.
 
+## Landing pages (moved from the HighLevel subdomains)
+
+| Page | Was | Edition | Rep |
+| --- | --- | --- | --- |
+| `/danm/` | danm.progressivemarketing.pro | Automotive | Dan Mikals |
+| `/tomm/` | tomm.progressivemarketing.pro | Automotive | Tom Middaugh |
+| `/auto/` | auto.progressivemarketing.pro | Automotive | none |
+| `/vet/` | vet.progressivemarketing.pro | Veterinary | Dan Mikals |
+| `/medical/` | medical.progressivemarketing.pro | Medical | Dan Mikals |
+
+Each has a focused layout (no main menu), is `noindex`, and is left out of the sitemap. Every "Start my Executive Evaluation" button goes to `/{page}/start/`, which embeds that page's HighLevel order form, so HighLevel still takes payment and creates the contact. Reps and pages are defined in `inc/landing.php`.
+
+### Moving DNS off HighLevel without breaking forms or payments
+
+HighLevel funnels (order forms, checkout) only load on a domain connected to HighLevel. Before pointing the subdomains at the new hosting:
+
+1. In HighLevel, connect a new subdomain that stays on HighLevel, e.g. `go.progressivemarketing.pro` (Settings → Domains), and move each trial/order-form funnel step onto it (e.g. `go.progressivemarketing.pro/vet-trial`).
+2. In WordPress → Appearance → Customize → **Landing pages & checkout**, paste each new checkout URL.
+3. Check each `/{page}/start/` page shows the form and a test submission lands in HighLevel.
+4. Point `danm`, `tomm`, `auto`, `vet`, and `medical` at the new hosting (as aliases of the WordPress site). The theme forwards them automatically: `vet.progressivemarketing.pro` → `/vet/`, and old `/trial-form` or `/order-form` links → `/vet/start/`.
+
+Plain lead forms (no payment) can be embedded anywhere with `[ghl_form id="FORM_ID"]`; they don't need a HighLevel domain.
+
 ## Editing content
 
 All copy lives in `wp-content/themes/progressive-marketing/inc/content.php`: services, industries, Growth360 editions, case studies, FAQs, testimonials.

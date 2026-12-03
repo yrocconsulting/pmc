@@ -64,6 +64,10 @@ function pmc_activate() {
 			pmc_ensure_page( $r[0], $sl, $pages[ $slug ] );
 		}
 	}
+	foreach ( pmc_landing_pages() as $lslug => $lp ) {
+		$lid = pmc_ensure_page( $lp['title'], $lslug );
+		pmc_ensure_page( 'Get started', 'start', $lid );
+	}
 	// Retire the pages from the earlier four-industry structure (moved to trash, recoverable).
 	foreach ( array( 'medical-clinics', 'auto-dealerships', 'hotels', 'veterinary-clinics' ) as $old ) {
 		$legacy = get_page_by_path( 'industries/' . $old );
