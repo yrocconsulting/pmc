@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#0b2341"/>
+  <rect width="64" height="64" rx="14" fill="#091736"/>
   <!-- P -->
   <path d="M7.5 46V20h12.5a7.5 7.5 0 0 1 0 15H7.5" fill="none" stroke="#ffffff" stroke-width="5" stroke-linejoin="round"/>
   <!-- M: bar inside the P, diagonal to the peak; its last stroke is the C -->
