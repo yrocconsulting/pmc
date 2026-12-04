@@ -3,12 +3,12 @@
 High-end custom WordPress theme for Progressive Marketing Concepts.
 
 - **Staging:** https://pmc.yroc.host (SiteGround), auto-deployed from GitHub
-- **Production:** progressivemarketing.pro (cPanel), manual deploy once hosting is sorted
+- **Production:** https://progressivemarketing.pro (Namecheap cPanel), auto-deployed from `main`
 
 ```
 wp-content/themes/progressive-marketing/    the theme
 .github/workflows/deploy-staging.yml        auto-deploy to SiteGround staging
-.github/workflows/deploy-cpanel.yml         manual deploy to cPanel production
+.github/workflows/deploy-production.yml     auto-deploy to Namecheap production (pushes to main)
 ```
 
 ## Messaging rule
@@ -116,9 +116,35 @@ Every push to `main` or `claude/modest-sagan-6ge40q` that touches the theme lint
 
 Delete the local `pmc_deploy` files once the secret is saved, or keep them somewhere safe.
 
-## Moving to production later
+## Deploying to production (Namecheap)
 
-Copy the site with SiteGround's migrator or a plugin like Duplicator/All-in-One WP Migration, or install WordPress on cPanel, activate the theme, and run **Deploy theme to cPanel (production)** with the `CPANEL_FTP_*` secrets (see the workflow file). Then update the Customizer settings and point DNS.
+Every push to `main` that touches the theme syncs it to production over SSH, activates it, creates any missing pages and menu items, and purges the LiteSpeed cache. Run it by hand from **Actions → Deploy theme to production (Namecheap) → Run workflow**. Until the secrets below exist, runs are skipped rather than failed.
+
+### One-time setup
+
+1. **Create a key** on your computer (no passphrase):
+
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "github-deploy-pmc-prod" -f pmc_prod
+   ```
+
+2. **Authorize it in cPanel:** **Security → SSH Access → Manage SSH Keys → Import Key**. Paste the contents of `pmc_prod.pub` as the public key, save, then go back to the key list and click **Manage → Authorize**. (Imported keys don't work until authorized.)
+3. **Add GitHub secrets** (yrocconsulting/pmc → Settings → Secrets and variables → Actions):
+
+   | Secret | Value |
+   | --- | --- |
+   | `NAMECHEAP_SSH_HOST` | Your server's hostname from the cPanel sidebar ("Server Name", e.g. `server123.web-hosting.com`), or the server IP `66.29.153.167` |
+   | `NAMECHEAP_SSH_USER` | Your cPanel username |
+   | `NAMECHEAP_SSH_KEY` | Full contents of the private key file `pmc_prod` |
+
+   Optional variables, only if yours differ: `NAMECHEAP_SSH_PORT` (default `21098`), `NAMECHEAP_THEME_DIR` (default `public_html/wp-content/themes/progressive-marketing/`), `NAMECHEAP_SITE_URL` (default `https://progressivemarketing.pro`).
+4. **Install WordPress** on `progressivemarketing.pro` (Softaculous) or migrate the staging site there with All-in-One WP Migration, then run the workflow once.
+
+The job uses the GitHub `production` environment, so you can require an approval before each production deploy under Settings → Environments → production → Required reviewers.
+
+### SSL for the landing subdomains
+
+AutoSSL only issues a certificate for a subdomain that exists in cPanel and resolves to this server. Add `vet`, `danm`, `tomm`, `auto`, and `medical` under cPanel **Domains** (document root `public_html`), switch their DNS records to the server, then run **SSL/TLS Status → Run AutoSSL**.
 
 ## Favicon
 

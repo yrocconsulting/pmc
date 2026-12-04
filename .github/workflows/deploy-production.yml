@@ -1,0 +1,119 @@
+name: Deploy theme to production (Namecheap)
+
+# Syncs the theme to the production WordPress site (progressivemarketing.pro) on
+# Namecheap shared hosting over SSH, then activates it and creates any missing pages.
+# Runs on every push to main that touches the theme, or manually from the Actions tab.
+# Until the NAMECHEAP_* secrets are added, runs are skipped (not failed).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'wp-content/themes/progressive-marketing/**'
+      - '.github/workflows/deploy-production.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      SSH_HOST: ${{ secrets.NAMECHEAP_SSH_HOST }}
+      SSH_USER: ${{ secrets.NAMECHEAP_SSH_USER }}
+      SSH_PORT: ${{ vars.NAMECHEAP_SSH_PORT || '21098' }}
+      THEME_DIR: ${{ vars.NAMECHEAP_THEME_DIR || 'public_html/wp-content/themes/progressive-marketing/' }}
+      SITE_URL: ${{ vars.NAMECHEAP_SITE_URL || 'https://progressivemarketing.pro' }}
+    steps:
+      - name: Check secrets are set
+        id: secrets
+        env:
+          HAS_KEY: ${{ secrets.NAMECHEAP_SSH_KEY != '' }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ] || [ "$HAS_KEY" != "true" ]; then
+            echo "::notice::Production deploy skipped: add NAMECHEAP_SSH_HOST, NAMECHEAP_SSH_USER and NAMECHEAP_SSH_KEY secrets to enable it."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Check out
+        if: steps.secrets.outputs.ready == 'true'
+        uses: actions/checkout@v4
+
+      - name: Lint PHP
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          for f in $(find wp-content/themes/progressive-marketing -name '*.php'); do
+            php -l "$f" > /dev/null || exit 1
+          done
+
+      - name: Set up SSH key
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SSH_KEY: ${{ secrets.NAMECHEAP_SSH_KEY }}
+          SSH_PASSPHRASE: ${{ secrets.NAMECHEAP_SSH_PASSPHRASE }}
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "$SSH_KEY" | tr -d '\r' > ~/.ssh/prod
+          chmod 600 ~/.ssh/prod
+          # cPanel-generated keys usually have a passphrase: remove it on the runner copy.
+          if [ -n "$SSH_PASSPHRASE" ]; then
+            ssh-keygen -p -P "$SSH_PASSPHRASE" -N "" -f ~/.ssh/prod > /dev/null
+          fi
+          if ! ssh-keygen -y -P "" -f ~/.ssh/prod > ~/.ssh/prod.pub 2>/dev/null; then
+            echo "::error::NAMECHEAP_SSH_KEY is not a usable private key, or it has a passphrase. Add the passphrase as NAMECHEAP_SSH_PASSPHRASE, or use a key created without one."
+            exit 1
+          fi
+          echo "Deploy key fingerprint (compare with the key in cPanel → SSH Access → Manage SSH Keys):"
+          ssh-keygen -lf ~/.ssh/prod.pub
+          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+
+      - name: Sync theme
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          SSH="ssh -o BatchMode=yes -o IdentitiesOnly=yes -i $HOME/.ssh/prod -p $SSH_PORT"
+          $SSH "$SSH_USER@$SSH_HOST" "mkdir -p '$THEME_DIR'"
+          rsync -az --delete --exclude '.git*' --exclude '.DS_Store' \
+            -e "$SSH" \
+            wp-content/themes/progressive-marketing/ \
+            "$SSH_USER@$SSH_HOST:$THEME_DIR"
+
+      - name: Activate theme, create missing pages, clear cache
+        if: steps.secrets.outputs.ready == 'true'
+        run: |
+          WP_DIR="${THEME_DIR%/wp-content/themes/progressive-marketing/}"
+          ssh -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/prod -p "$SSH_PORT" "$SSH_USER@$SSH_HOST" bash -s -- "$WP_DIR" <<'REMOTE'
+          set -e
+          cd "$1"
+          if ! command -v wp >/dev/null 2>&1; then
+            echo "::warning::WP-CLI not found on the server; activate the theme in WordPress admin (Appearance → Themes)."
+            exit 0
+          fi
+          if ! wp core is-installed 2>/dev/null; then
+            echo "::warning::WordPress is not installed at $1 yet. The theme files were uploaded; activate it after installing WordPress."
+            exit 0
+          fi
+          if [ "$(wp option get stylesheet)" != "progressive-marketing" ]; then
+            wp theme activate progressive-marketing
+            echo "Theme activated."
+          else
+            echo "Theme already active."
+          fi
+          # Create any missing pages/menus (never overwrites existing content).
+          wp eval 'if ( function_exists( "pmc_activate" ) ) { pmc_activate(); update_option( "pmc_setup_version", PMC_VERSION ); echo "Pages and menus checked.\n"; }'
+          wp rewrite flush --hard 2>/dev/null || wp rewrite flush
+          # Namecheap uses LiteSpeed; purge its cache if the plugin is installed.
+          wp litespeed-purge all 2>/dev/null || wp cache flush 2>/dev/null || true
+          REMOTE
+
+      - name: Smoke test
+        if: steps.secrets.outputs.ready == 'true'
+        continue-on-error: true
+        run: |
+          for path in / /services/ /industries/ /case-studies/ /contact-us/ /llms.txt; do
+            curl -s -o /dev/null -w "$path: %{http_code}\n" "$SITE_URL$path"
+          done
