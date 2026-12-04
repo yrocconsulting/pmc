@@ -7,7 +7,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'PMC_VERSION', '3.2.0' );
+define( 'PMC_VERSION', '3.3.0' );
 define( 'PMC_DIR', get_template_directory() );
 define( 'PMC_URI', get_template_directory_uri() );
 

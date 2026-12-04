@@ -16,7 +16,7 @@ function pmc_defaults() {
 		'email'          => 'dan@progressivemarketing.pro',
 		'location'       => 'Dallas–Fort Worth, Texas',
 		'rep_name'       => 'Dan Mikals',
-		'trial_url'      => 'https://vet.progressivemarketing.pro/trial-form',
+		'trial_url'      => '',
 		'ghl_form'       => '',
 		'vet_eval_url'   => '',
 		'auto_eval_url'  => '',
@@ -45,8 +45,13 @@ function pmc_opt( $key ) {
  * If it is cleared, buttons fall back to the on-site form on the Contact page.
  */
 function pmc_trial_url() {
-	$url = pmc_opt( 'trial_url' );
-	return $url ? $url : home_url( '/contact-us/#trial' );
+	$url  = pmc_opt( 'trial_url' );
+	$host = $url ? strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) : '';
+	// Ignore old values on the HighLevel subdomains that now point at this site.
+	if ( ! $url || preg_match( '/^(vet|danm|tomm|auto|medical)\.progressivemarketing\.pro$/', $host ) ) {
+		return pmc_start_url( 'free-trial' );
+	}
+	return $url;
 }
 
 /**
@@ -68,7 +73,7 @@ function pmc_customize_register( $wp_customize ) {
 		'email'         => array( 'Public email address', 'email', 'sanitize_email' ),
 		'location'      => array( 'Service area shown in footer', 'text', 'sanitize_text_field' ),
 		'rep_name'      => array( 'Representative name (Contact page)', 'text', 'sanitize_text_field' ),
-		'trial_url'     => array( 'Free trial button URL (HighLevel order form for the PMC Driveby trial)', 'url', 'esc_url_raw' ),
+		'trial_url'     => array( 'Free trial button URL (leave blank to use the on-site /free-trial/ page with the HighLevel form)', 'url', 'esc_url_raw' ),
 		'ghl_form'      => array( 'HighLevel form ID or form link for the Contact page (Sites → Forms → Integrate)', 'text', 'sanitize_text_field' ),
 		'vet_eval_url'  => array( 'Growth360 Veterinary: Executive Evaluation URL (blank = current HighLevel form)', 'url', 'esc_url_raw' ),
 		'auto_eval_url' => array( 'Growth360 Automotive: Executive Evaluation URL (blank = current HighLevel form)', 'url', 'esc_url_raw' ),

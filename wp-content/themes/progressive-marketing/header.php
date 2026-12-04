@@ -30,7 +30,7 @@ defined( 'ABSPATH' ) || exit;
 	$pmc_lrep = $pmc_llp['rep'] ? pmc_reps()[ $pmc_llp['rep'] ] : null;
 	$pmc_lph  = $pmc_lrep ? $pmc_lrep['phone'] : pmc_opt( 'phone' );
 	?>
-	<div class="topbar"><div class="container topbar-inner"><p>Rank in the top 3 on Google Maps, guaranteed in 90 days.</p></div></div>
+	<div class="topbar"><div class="container topbar-inner"><p><?php echo esc_html( ! empty( $pmc_llp['banner'] ) ? $pmc_llp['banner'] : 'Rank in the top 3 on Google Maps, guaranteed in 90 days.' ); ?></p></div></div>
 	<header class="site-header site-header-landing" data-header>
 		<div class="container header-inner">
 			<a class="brand" href="<?php echo esc_url( home_url( '/' . $pmc_lctx[0] . '/' ) ); ?>" aria-label="Progressive Marketing Concepts"><img class="brand-img" src="<?php echo esc_url( pmc_img( 'logo.png' ) ); ?>" width="227" height="48" alt="Progressive Marketing Concepts"></a>
@@ -39,7 +39,7 @@ defined( 'ABSPATH' ) || exit;
 					<a class="nav-phone landing-phone" href="tel:<?php echo esc_attr( preg_replace( '/[^0-9+]/', '', $pmc_lph ) ); ?>"><?php echo pmc_icon( 'phone' ); // phpcs:ignore ?> <?php echo esc_html( $pmc_lph ); ?></a>
 				<?php endif; ?>
 				<?php if ( ! $pmc_lctx[1] ) : ?>
-					<a class="btn btn-primary nav-cta" href="<?php echo esc_url( pmc_start_url( $pmc_lctx[0] ) ); ?>">Executive Evaluation</a>
+					<a class="btn btn-primary nav-cta" href="<?php echo esc_url( pmc_start_url( $pmc_lctx[0] ) ); ?>" data-track="header-cta"><?php echo esc_html( ! empty( $pmc_llp['cta'] ) ? $pmc_llp['cta'] : 'Executive Evaluation' ); ?></a>
 				<?php endif; ?>
 			</div>
 		</div>

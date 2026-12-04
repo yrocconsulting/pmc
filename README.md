@@ -46,6 +46,10 @@ All categories and industries live in `inc/industries.php`. To add an industry, 
 | `/vet/` | vet.progressivemarketing.pro | Veterinary | Dan Mikals |
 | `/medical/` | medical.progressivemarketing.pro | Medical | Dan Mikals |
 
+Also: `/review-guard/` (PMC Review Guard, built from the build brief; indexable, in the sitemap) with its checkout at `/review-guard/start/`, and `/free-trial/`, the general checkout that every main-site "start trial" button uses.
+
+The Review Guard page hides the "~75% reported removal rate" figure until PMC confirms what it measures; switch it on under Appearance → Customize → Landing pages & checkout. CTA clicks send a `pmc_cta_click` event to Google Tag Manager / GA4 when either is installed, and every embedded form carries `utm_campaign=<page>` so HighLevel shows where each registration came from.
+
 Each has a focused layout (no main menu), is `noindex`, and is left out of the sitemap. Every "Start my Executive Evaluation" button goes to `/{page}/start/`, which embeds that page's HighLevel order form, so HighLevel still takes payment and creates the contact. Reps and pages are defined in `inc/landing.php`.
 
 ### Moving DNS off HighLevel without breaking forms or payments

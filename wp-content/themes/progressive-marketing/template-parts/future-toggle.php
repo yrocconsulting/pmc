@@ -10,7 +10,7 @@ defined( 'ABSPATH' ) || exit;
 
 $tiles = array(
 	array( 'pin', 'Google Maps', 'Page two, if you show up at all', 'Top 3 across your whole market', 18, 94, 'sky' ),
-	array( 'shield', 'Reviews', 'One fake review from a bad month', 'Fake reviews reported within 30 minutes', 40, 90, 'mint' ),
+	array( 'shield', 'Reviews', 'One fake review from a bad month', 'Watched 24/7, with fast policy-based appeals', 40, 90, 'mint' ),
 	array( 'ripple', 'Word of mouth', 'Whoever happens to remember you', 'Customers sharing your offer with friends', 22, 86, 'peach' ),
 	array( 'browser', 'Your website', 'An online brochure', 'Booking appointments while you sleep', 30, 88, 'lilac' ),
 	array( 'calendar', 'Your schedule', 'Gaps you hope will fill', 'Booked with the customers you want', 25, 90, 'sky' ),

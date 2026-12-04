@@ -317,6 +317,74 @@ p { margin: 0 0 1em; }
 .page-hero-sm h1 { font-size: clamp(2.2rem, 4vw, 3.2rem); margin: 0; }
 .hero-split { display: grid; grid-template-columns: 1.05fr .95fr; gap: clamp(36px, 5vw, 72px); align-items: center; }
 
+/* Review Guard page */
+.rg-name { display: block; font-family: var(--sans); font-size: .42em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--blue); margin-bottom: .35em; }
+.rg-lead-strong { color: var(--ink); font-weight: 600; margin-bottom: .6em; }
+.rg-visual { position: relative; margin: 0; padding: 34px 28px 22px; border-radius: var(--radius); background: linear-gradient(160deg, #fff 0%, var(--sky) 100%); box-shadow: var(--shadow-lg); }
+.rg-shield { position: absolute; top: -26px; right: -14px; color: var(--navy); filter: drop-shadow(0 14px 24px rgba(9, 23, 54, .28)); }
+.rg-shield svg { width: 92px; height: auto; }
+.rg-feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.rg-feed-item { display: flex; gap: 14px; align-items: center; padding: 16px 18px; border-radius: var(--radius-md); background: #fff; border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.rg-feed-item strong { display: block; color: var(--ink); line-height: 1.25; }
+.rg-feed-item small { display: block; color: var(--muted); font-size: .82rem; }
+.rg-feed-item.is-alert { border-color: var(--blue); }
+.rg-stars { flex: none; font-size: 1.05rem; letter-spacing: 1px; color: var(--line-2); }
+.rg-stars b { color: var(--blue); }
+.rg-dot { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: 12px; background: var(--navy); color: #fff; }
+.rg-visual figcaption { margin-top: 14px; font-size: .78rem; color: var(--muted); text-align: center; }
+.rg-features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.rg-feature { padding: 30px 28px; border-radius: var(--radius); background: #fff; border: 1px solid var(--line); }
+.rg-feature h2 { font-family: var(--sans); font-size: 1.2rem; font-weight: 700; letter-spacing: 0; margin: 0 0 .4em; }
+.rg-feature p { margin: 0; color: var(--muted); }
+.rg-badge { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: 76px; height: 76px; border-radius: 50%; border: 3px solid var(--blue); color: var(--ink); font-weight: 800; font-size: 1.2rem; line-height: 1; margin-bottom: 18px; }
+.rg-badge small { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--blue); margin-top: 3px; }
+.rg-badge-icon .icon { width: 30px; height: 30px; color: var(--blue); }
+.rg-band { background: var(--navy); color: #c9d3e3; padding: clamp(48px, 7vw, 88px) 0; }
+.rg-band h2 { color: #fff; margin: 0; }
+.rg-band h2 em { color: var(--sky-accent); }
+.rg-stat { display: grid; grid-template-columns: auto auto 1fr; gap: 12px 36px; align-items: center; }
+.rg-stat-kicker { grid-column: 1 / -1; margin: 0; font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--sky-accent); }
+.rg-stat-num { margin: 0; font-family: var(--serif); font-size: clamp(3.6rem, 8vw, 6rem); color: #fff; line-height: 1; }
+.rg-stat-label { margin: 0 0 6px; font-size: 1.25rem; font-weight: 700; color: #fff; }
+.rg-stat-note { margin: 0; font-size: .88rem; max-width: 40em; }
+.rg-strategy { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
+.rg-strategy .rg-stat-kicker { margin-bottom: 12px; }
+.rg-strategy p { margin-bottom: 1em; }
+.rg-link-light { color: #fff; }
+.rg-link-light:hover { color: var(--sky-accent); }
+.rg-link-light .icon { color: var(--sky-accent); }
+.process.process-5 { grid-template-columns: repeat(5, 1fr); }
+.rg-note { margin: 28px 0 0; padding: 18px 22px; border-radius: var(--radius-md); background: var(--paper); color: var(--text); font-size: .95rem; }
+.rg-rating { padding: 30px; border-radius: var(--radius); background: #fff; box-shadow: var(--shadow-lg); max-width: 420px; justify-self: end; width: 100%; }
+.rg-rating-name { margin: 0; font-weight: 700; color: var(--ink); font-size: 1.15rem; }
+.rg-rating-score { margin: 6px 0 0; font-family: var(--serif); font-size: 3rem; color: var(--ink); line-height: 1; }
+.rg-rating-score span { font-family: var(--sans); font-size: 1.1rem; color: var(--blue); letter-spacing: 2px; vertical-align: middle; }
+.rg-rating-sub { margin: 8px 0 18px; color: var(--muted); font-size: .9rem; }
+.rg-rating-bars { display: grid; gap: 8px; }
+.rg-rating-bars span { position: relative; display: block; padding-left: 22px; font-size: .78rem; color: var(--muted); line-height: 10px; }
+.rg-rating-bars span::after { content: ""; position: absolute; left: 22px; right: 0; top: 1px; height: 8px; border-radius: 8px; background: linear-gradient(90deg, var(--blue) var(--w), var(--paper) var(--w)); }
+.rg-rating-cap { margin: 16px 0 0; font-size: .75rem; color: var(--muted); text-align: right; }
+.rg-callout { display: flex; gap: 20px; align-items: center; padding: 24px 28px; border-radius: var(--radius); background: var(--sky); text-decoration: none; color: var(--text); transition: transform .25s var(--ease), box-shadow .25s; }
+.rg-callout:hover { transform: translateY(-2px); box-shadow: var(--shadow); color: var(--text); }
+.rg-callout .svc-icon { margin: 0; flex: none; }
+.rg-callout strong { display: block; color: var(--ink); font-size: 1.1rem; }
+.rg-callout > span:nth-child(2) { flex: 1; }
+.rg-callout > .icon { color: var(--blue); width: 22px; height: 22px; }
+.rg-legal { margin: 0; font-size: .78rem; color: var(--muted); text-align: center; }
+@media (max-width: 1080px) {
+	.process.process-5 { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 900px) {
+	.rg-features, .rg-strategy { grid-template-columns: 1fr; }
+	.rg-stat { grid-template-columns: 1fr; }
+	.rg-rating { justify-self: start; }
+	.rg-shield { right: 8px; }
+}
+@media (max-width: 640px) {
+	.process.process-5 { grid-template-columns: 1fr; }
+	.rg-shield svg { width: 64px; }
+}
+
 /* Landing pages & checkout */
 .site-header-landing .header-inner { padding-right: 10px; }
 .landing-actions { display: flex; align-items: center; gap: 16px; }

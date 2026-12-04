@@ -78,6 +78,15 @@ $svc  = $args['svc'];
 </section>
 
 <?php if ( 'driveby-review-guard' === $slug ) : ?>
+<section class="section section-tight">
+	<div class="container">
+		<a class="rg-callout" href="<?php echo esc_url( home_url( '/review-guard/' ) ); ?>" data-reveal>
+			<span class="svc-icon"><?php echo pmc_icon( 'shield' ); // phpcs:ignore ?></span>
+			<span><strong>How PMC Review Guard protects your reputation</strong><span>24/7/365 monitoring, rapid response, and policy-based appeals, included with qualifying PMC Driveby client services.</span></span>
+			<?php echo pmc_icon( 'arrow' ); // phpcs:ignore ?>
+		</a>
+	</div>
+</section>
 <section class="section">
 	<div class="container">
 		<?php pmc_heading( 'Proof', 'The map, *before and after.*', 'Drag the slider. Every dot is a point in the client’s market; green means top three.' ); ?>

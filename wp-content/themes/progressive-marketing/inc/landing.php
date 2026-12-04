@@ -70,6 +70,23 @@ function pmc_landing_pages() {
 			'rep'      => 'dan',
 			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
 		),
+		'review-guard' => array(
+			'title'    => 'PMC Review Guard',
+			'template' => 'review-guard',
+			'edition'  => '',
+			'rep'      => '',
+			'index'    => true,
+			'banner'   => 'PMC Review Guard is included with qualifying PMC Driveby client services.',
+			'cta'      => 'Apply for free trial',
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
+		),
+		'free-trial' => array(
+			'title'    => 'Free 7-Day PMC Driveby Trial',
+			'edition'  => '',
+			'rep'      => '',
+			'single'   => true,
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
+		),
 		'medical' => array(
 			'title'    => 'Growth360 for Medical Clinics',
 			'edition'  => 'medical',
@@ -108,6 +125,10 @@ function pmc_checkout_url( $slug ) {
  * @param string $slug Landing slug.
  */
 function pmc_start_url( $slug ) {
+	$pages = pmc_landing_pages();
+	if ( ! empty( $pages[ $slug ]['single'] ) ) {
+		return home_url( '/' . $slug . '/' );
+	}
 	return home_url( '/' . $slug . '/start/' );
 }
 
@@ -128,7 +149,7 @@ function pmc_landing_context() {
 	$parent = wp_get_post_parent_id( $id );
 	$pages  = pmc_landing_pages();
 	if ( ! $parent && isset( $pages[ $slug ] ) ) {
-		$ctx = array( $slug, false );
+		$ctx = array( $slug, ! empty( $pages[ $slug ]['single'] ) );
 	} elseif ( $parent && 'start' === $slug && ! wp_get_post_parent_id( $parent ) ) {
 		$pslug = get_post_field( 'post_name', $parent );
 		if ( isset( $pages[ $pslug ] ) ) {
@@ -144,7 +165,8 @@ function pmc_landing_context() {
  * @param array $robots Robots directives.
  */
 function pmc_landing_robots( $robots ) {
-	if ( pmc_landing_context() ) {
+	$ctx = pmc_landing_context();
+	if ( $ctx && ! ( ! $ctx[1] && ! empty( pmc_landing_pages()[ $ctx[0] ]['index'] ) ) ) {
 		$robots['noindex'] = true;
 	}
 	return $robots;
@@ -165,7 +187,9 @@ function pmc_landing_sitemap( $args, $post_type ) {
 	foreach ( array_keys( pmc_landing_pages() ) as $slug ) {
 		$p = get_page_by_path( $slug );
 		if ( $p ) {
-			$ids[] = $p->ID;
+			if ( empty( pmc_landing_pages()[ $slug ]['index'] ) ) {
+				$ids[] = $p->ID;
+			}
 			$s     = get_page_by_path( $slug . '/start' );
 			if ( $s ) {
 				$ids[] = $s->ID;
@@ -230,3 +254,44 @@ function pmc_landing_customizer( $wp_customize ) {
 	}
 }
 add_action( 'customize_register', 'pmc_landing_customizer' );
+
+/**
+ * Show the "~75% reported removal rate" on the Review Guard page only once PMC
+ * has confirmed the figure (Customizer → Landing pages & checkout).
+ */
+function pmc_rg_show_stat() {
+	return (bool) get_theme_mod( 'pmc_rg_show_stat', false );
+}
+
+/**
+ * Review Guard page: SEO title.
+ *
+ * @param string $title Title.
+ */
+function pmc_rg_document_title( $title ) {
+	$ctx = pmc_landing_context();
+	if ( $ctx && 'review-guard' === $ctx[0] && ! $ctx[1] ) {
+		return 'PMC Review Guard | Google Review Monitoring & Reputation Protection';
+	}
+	return $title;
+}
+add_filter( 'pre_get_document_title', 'pmc_rg_document_title' );
+
+/**
+ * Review Guard customizer toggle for the removal-rate statistic.
+ *
+ * @param WP_Customize_Manager $wp_customize Manager.
+ */
+function pmc_rg_customizer( $wp_customize ) {
+	$wp_customize->add_setting( 'pmc_rg_show_stat', array( 'default' => false, 'sanitize_callback' => 'rest_sanitize_boolean' ) );
+	$wp_customize->add_control(
+		'pmc_rg_show_stat',
+		array(
+			'label'       => 'Review Guard: show the ~75% reported removal rate',
+			'description' => 'Turn on only after PMC confirms what the rate measures (all 1- and 2-star reviews, or only reviews submitted for appeal) and the measurement period.',
+			'section'     => 'pmc_landing',
+			'type'        => 'checkbox',
+		)
+	);
+}
+add_action( 'customize_register', 'pmc_rg_customizer', 20 );

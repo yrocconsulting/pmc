@@ -12,7 +12,7 @@ defined( 'ABSPATH' ) || exit;
 <?php if ( pmc_landing_context() ) : ?>
 <footer class="site-footer site-footer-landing">
 	<div class="container footer-bottom">
-		<p>Growth360™ · &copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Progressive Marketing Concepts. All rights reserved.</p>
+		<p><?php echo ( pmc_landing_pages()[ pmc_landing_context()[0] ]['edition'] ) ? 'Growth360™ · ' : ''; ?>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Progressive Marketing Concepts. All rights reserved.</p>
 		<ul class="footer-legal">
 			<li><a href="<?php echo esc_url( home_url( '/privacy-policy/' ) ); ?>">Privacy Policy</a></li>
 			<li><a href="<?php echo esc_url( home_url( '/terms-of-service/' ) ); ?>">Terms of Service</a></li>
@@ -36,6 +36,7 @@ defined( 'ABSPATH' ) || exit;
 				<?php foreach ( pmc_services() as $slug => $s ) : ?>
 					<li><a href="<?php echo esc_url( home_url( '/services/' . $slug . '/' ) ); ?>"><?php echo esc_html( $s['name'] ); ?></a></li>
 				<?php endforeach; ?>
+				<li><a href="<?php echo esc_url( home_url( '/review-guard/' ) ); ?>">PMC Review Guard</a></li>
 				<li><a href="<?php echo esc_url( home_url( '/growth360/' ) ); ?>">Growth360™</a></li>
 			</ul>
 		</div>

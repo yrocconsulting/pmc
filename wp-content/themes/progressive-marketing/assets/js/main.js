@@ -187,6 +187,16 @@
 		});
 	});
 
+	/* CTA click tracking: pushes to GTM dataLayer and GA4 (gtag) when present */
+	document.addEventListener('click', function (e) {
+		var el = e.target.closest ? e.target.closest('[data-track]') : null;
+		if (!el) { return; }
+		var data = { event: 'pmc_cta_click', cta_id: el.getAttribute('data-track'), cta_text: (el.textContent || '').trim().slice(0, 80), page_path: location.pathname };
+		window.dataLayer = window.dataLayer || [];
+		window.dataLayer.push(data);
+		if (typeof window.gtag === 'function') { window.gtag('event', 'pmc_cta_click', { cta_id: data.cta_id, cta_text: data.cta_text, page_path: data.page_path }); }
+	});
+
 	/* Count-up stats */
 	var counters = $$('[data-count]');
 	if (counters.length && 'IntersectionObserver' in window && !reduce) {

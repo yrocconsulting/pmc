@@ -9,15 +9,16 @@
 defined( 'ABSPATH' ) || exit;
 $slug = $args['slug'];
 $lp   = pmc_landing_pages()[ $slug ];
-$ed   = pmc_growth360_editions()[ $lp['edition'] ];
+$ed   = $lp['edition'] ? pmc_growth360_editions()[ $lp['edition'] ] : null;
+$biz  = $ed ? $ed['business'] : 'business';
 $rep  = $lp['rep'] ? pmc_reps()[ $lp['rep'] ] : null;
 $url  = pmc_checkout_url( $slug );
 ?>
 <section class="page-hero page-hero-sm checkout-hero">
 	<div class="container">
-		<p class="eyebrow">Growth360™ · <?php echo esc_html( $ed['edition'] ); ?></p>
+		<p class="eyebrow"><?php echo esc_html( $ed ? 'Growth360™ · ' . $ed['edition'] : 'Free 7-day PMC Driveby trial' ); ?></p>
 		<h1>Let’s get you <em>set up.</em></h1>
-		<p class="lead">A few details about your <?php echo esc_html( $ed['business'] ); ?> and we’ll start your evaluation and 7-day PMC Driveby trial. No credit card is charged for the trial.</p>
+		<p class="lead">A few details about your <?php echo esc_html( $biz ); ?> and we’ll start your evaluation and 7-day PMC Driveby trial. No credit card is charged for the trial.</p>
 	</div>
 </section>
 
@@ -34,7 +35,11 @@ $url  = pmc_checkout_url( $slug );
 		<aside class="checkout-side">
 			<ul class="checklist checklist-compact">
 				<li><?php echo pmc_icon( 'check' ); // phpcs:ignore ?><div><strong>Seven-day evaluation</strong> of your local visibility, reputation, and competition.</div></li>
+				<?php if ( $ed ) : ?>
 				<li><?php echo pmc_icon( 'check' ); // phpcs:ignore ?><div><strong>Your Executive Brief™</strong> delivered to your inbox.</div></li>
+				<?php else : ?>
+				<li><?php echo pmc_icon( 'check' ); // phpcs:ignore ?><div><strong>A baseline</strong> of your website, Google Business Profile, competitors, keywords, and map visibility.</div></li>
+				<?php endif; ?>
 				<li><?php echo pmc_icon( 'check' ); // phpcs:ignore ?><div><strong>No consultation, no Zoom,</strong> no sales presentation.</div></li>
 				<li><?php echo pmc_icon( 'shield' ); // phpcs:ignore ?><div><strong>Secure checkout</strong> processed by our payment partner.</div></li>
 			</ul>

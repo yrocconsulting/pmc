@@ -84,6 +84,8 @@ function pmc_meta_description() {
 		'case-studies' => 'Real before-and-after Google Maps results: #8 to #1 for “chiropractor near me,” 97.53% share of local voice for an animal hospital, and more.',
 		'growth360'    => 'Growth360™ is an executive growth system for established clinics and dealerships, starting with a complimentary seven-day Executive Evaluation.',
 		'about-us'     => 'Progressive Marketing Concepts helps great local businesses get the attention they deserve, with total transparency and no sales pressure.',
+		'review-guard' => 'Learn how PMC Review Guard monitors Google Business Profile reviews 24/7/365 and initiates policy-based appeals for potentially violating reviews. Included with qualifying PMC Driveby services.',
+		'free-trial'   => 'Apply for a free 7-day PMC Driveby trial: a baseline of your website, Google Business Profile, competitors, target keywords, and map visibility.',
 		'contact-us'   => 'Talk with Progressive Marketing Concepts or start a free 7-day PMC Driveby trial. Call (817) 703-3689.',
 	);
 	if ( isset( $by_slug[ $key ] ) ) {
@@ -202,6 +204,18 @@ function pmc_structured_data() {
 		);
 	}
 
+	if ( 'page' === $type && 'review-guard' === $key ) {
+		$graph[] = array(
+			'@type'       => 'Service',
+			'name'        => 'PMC Review Guard',
+			'serviceType' => 'Google review monitoring and online reputation management',
+			'description' => 'Around-the-clock monitoring of Google Business Profile reviews with a policy-based reporting and appeal process for potentially violating 1- and 2-star reviews. Included with qualifying PMC Driveby client services.',
+			'provider'    => array( '@id' => $org_id ),
+			'areaServed'  => 'United States',
+			'url'         => get_permalink(),
+		);
+	}
+
 	if ( is_page() && ! is_front_page() ) {
 		$crumbs = array( array( 'Home', home_url( '/' ) ) );
 		foreach ( array_reverse( get_post_ancestors( get_queried_object_id() ) ) as $anc ) {
@@ -251,6 +265,8 @@ function pmc_llms_txt( $wp ) {
 	foreach ( pmc_services() as $slug => $s ) {
 		$lines[] = sprintf( '- [%s](%s): %s', $s['name'], home_url( '/services/' . $slug . '/' ), pmc_copy( $s['summary'] ) );
 	}
+	$lines[] = '';
+	$lines[] = sprintf( '- [PMC Review Guard](%s): Google review monitoring 24/7/365 with policy-based reporting and appeals for potentially violating 1- and 2-star reviews. Included with qualifying PMC Driveby client services; not sold separately. Google makes the final decision on removal.', home_url( '/review-guard/' ) );
 	$lines[] = '';
 	$lines[] = '## Industries';
 	foreach ( pmc_industries() as $slug => $i ) {
