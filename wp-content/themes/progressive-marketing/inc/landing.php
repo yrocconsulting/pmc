@@ -49,32 +49,32 @@ function pmc_landing_pages() {
 			'title'    => 'Growth360 Automotive · Dan Mikals',
 			'edition'  => 'automotive',
 			'rep'      => 'dan',
-			'checkout' => 'https://danm.progressivemarketing.pro/trial-form',
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
 		),
 		'tomm'    => array(
 			'title'    => 'Growth360 Automotive · Tom Middaugh',
 			'edition'  => 'automotive',
 			'rep'      => 'tom',
-			'checkout' => 'https://tomm.progressivemarketing.pro/trial-form',
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
 		),
 		'auto'    => array(
 			'title'    => 'Growth360 Automotive',
 			'edition'  => 'automotive',
 			'rep'      => '',
 			'video'    => false,
-			'checkout' => 'https://auto.progressivemarketing.pro/order-form',
+			'checkout' => 'https://go.progressivemarketing.pro/order-form',
 		),
 		'vet'     => array(
 			'title'    => 'Growth360 for Veterinary Clinics',
 			'edition'  => 'veterinary',
 			'rep'      => 'dan',
-			'checkout' => 'https://vet.progressivemarketing.pro/trial-form',
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
 		),
 		'medical' => array(
 			'title'    => 'Growth360 for Medical Clinics',
 			'edition'  => 'medical',
 			'rep'      => 'dan',
-			'checkout' => 'https://medical.progressivemarketing.pro/trial-form',
+			'checkout' => 'https://go.progressivemarketing.pro/trial-form',
 		),
 	);
 }
@@ -87,7 +87,19 @@ function pmc_landing_pages() {
 function pmc_checkout_url( $slug ) {
 	$pages = pmc_landing_pages();
 	$set   = get_theme_mod( 'pmc_checkout_' . $slug, '' );
-	return $set ? $set : ( isset( $pages[ $slug ] ) ? $pages[ $slug ]['checkout'] : '' );
+	$url   = $set ? $set : ( isset( $pages[ $slug ] ) ? $pages[ $slug ]['checkout'] : '' );
+	if ( ! $url ) {
+		return '';
+	}
+	// Tag the source so HighLevel attributes each sign-up to the page (and rep) it came from.
+	return add_query_arg(
+		array(
+			'utm_source'   => 'progressivemarketing.pro',
+			'utm_medium'   => 'landing-page',
+			'utm_campaign' => $slug,
+		),
+		$url
+	);
 }
 
 /**
@@ -201,7 +213,7 @@ function pmc_landing_customizer( $wp_customize ) {
 		array(
 			'title'       => __( 'Landing pages & checkout', 'pmc' ),
 			'priority'    => 31,
-			'description' => 'The HighLevel order form shown on each landing page’s /start/ page. Use a HighLevel funnel URL on a domain that stays connected to HighLevel (for example go.progressivemarketing.pro/vet-trial).',
+			'description' => 'The HighLevel order form shown on each landing page’s /start/ page. Use a HighLevel funnel URL on go.progressivemarketing.pro (the domain that stays connected to HighLevel). Each sign-up is tagged utm_campaign=<page> so HighLevel shows which page it came from.',
 		)
 	);
 	foreach ( pmc_landing_pages() as $slug => $lp ) {
